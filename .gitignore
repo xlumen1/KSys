@@ -2,3 +2,4 @@ test/
 build/
 dist/
 compile_commands.json
+.env
