@@ -15,7 +15,7 @@ clean:
 	make -C vendor/kboot clean
 
 test: $(BINARY) $(OVMF_VARS) $(LOADER)
-	@mkdir -p $(TEST)/img/{KBOOT,EFI/BOOT}
+	mkdir -p $(TEST)/img/KBOOT $(TEST)/img/EFI/BOOT
 	@cp $(BINARY) $(TEST)/img/KBOOT/$(NAME)
 	@printf "CP        $(NAME) -> EFI:\\KBOOT\\$(NAME)\n"
 	@cp $(LOADER_PATH) $(TEST)/img/EFI/BOOT/$(LOADER)
@@ -30,7 +30,7 @@ test: $(BINARY) $(OVMF_VARS) $(LOADER)
 		-device virtio-blk-pci,drive=bootdrive,bootindex=1
 
 debug: $(BINARY) $(OVMF_VARS) $(LOADER)
-	@mkdir -p $(TEST)/img/{KBOOT,EFI/BOOT}
+	mkdir -p $(TEST)/img/KBOOT $(TEST)/img/EFI/BOOT
 	@cp $(BINARY) $(TEST)/img/KBOOT/$(NAME)
 	@printf "CP        $(NAME) -> EFI:\\KBOOT\\$(NAME)\n"
 	@cp $(LOADER_PATH) $(TEST)/img/EFI/BOOT/$(LOADER)
@@ -75,5 +75,5 @@ $(OVMF_VARS):
 
 $(LOADER):
 	@make -C vendor/kboot all
-	@mkdir -p $(TEST)/img/{KBOOT,EFI/BOOT}
+	@mkdir -p $(TEST)/img/KBOOT $(TEST)/img/EFI/BOOT
 	@cp $(LOADER_PATH) $(TEST)/img/EFI/BOOT/$(LOADER)
