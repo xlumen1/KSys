@@ -68,3 +68,24 @@ void terminal_flush() {
 		video_printchar(gTerminal.data[i], x, y, (color_t){0,0,0});
 	}
 }
+
+void terminal_cursor_setpos(uint16_t x, uint16_t y) {
+	gTerminal.cursor_x = x;
+	gTerminal.cursor_y = y;
+}
+
+uint16_t terminal_cursor_getpos_x() {
+	return gTerminal.cursor_x;
+}
+
+uint16_t terminal_cursor_getpos_y() {
+	return gTerminal.cursor_y;
+}
+
+uint16_t terminal_cursor_getpx_x() {
+	return gTerminal.cursor_x * FONT_WIDTH;
+}
+
+uint16_t terminal_cursor_getpx_y() {
+	return gTerminal.cursor_y * FONT_HEIGHT;
+}

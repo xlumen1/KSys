@@ -22,3 +22,10 @@ void terminal_sendchar(char c);
 void terminal_print(char *string);
 void terminal_flush();
 
+void terminal_cursor_setpos(uint16_t x, uint16_t y);
+
+uint16_t terminal_cursor_getpos_x();
+uint16_t terminal_cursor_getpos_y();
+
+uint16_t terminal_cursor_getpx_x();
+uint16_t terminal_cursor_getpx_y();
