@@ -31,9 +31,15 @@ OVMF_PATH ?= /usr/share/ovmf/x64
 
 # Command Aliases
 
-CC ?= clang
-AS ?= clang
-LD ?= ld.lld
+ifeq ($(origin CC),default)
+	CC := clang
+endif
+ifeq ($(origin AS),default)
+	AS := clang
+endif
+ifeq ($(origin LD),default)
+	LD := ld.lld
+endif
 CPY ?= llvm-objcopy
 
 CCFLAGS := -target $(TARGET) -ffreestanding -fno-stack-protector \
