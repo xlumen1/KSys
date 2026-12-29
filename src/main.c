@@ -1,4 +1,5 @@
 #include "ksys.h"
+#include "acpi/acpi.h"
 #include "video/video.h"
 #include "terminal/terminal.h"
 #include "gdt.h"
@@ -12,6 +13,12 @@ void kmain(struct bootInfo *kbp_bootinfo) {
 	terminal_init();
 
 	gdt_init();
+
+	if (acpi_validate() && acpi_validateXsdt()) {
+		terminal_print("ACPI Validated\n\n");
+	} else {
+		terminal_print("ACPI Validation Failure\n\n");
+	}
 
 	terminal_print(" _______\n");
 	terminal_print("< KSys! >\n");
