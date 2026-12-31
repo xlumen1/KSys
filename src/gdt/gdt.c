@@ -52,10 +52,10 @@ static void set_entry(int i, uint8_t access, uint8_t flags) {
 void gdt_init(void) {
 	gdt.entries[0] = (struct gdt_entry){0}; // Null
 	
-	set_entry(1, 0x9A, 0xA); // Kernel Code
-	set_entry(2, 0x92, 0xC); // Kernel Data
-	set_entry(3, 0xF2, 0xC); // User Data
-	set_entry(4, 0xFA, 0xA); // User Code
+	set_entry(1, GDT_ACCESS_PRESENT | GDT_ACCESS_NONSYS | GDT_ACCESS_EXEC | GDT_ACCESS_RW_ENABLE, 0xA); // Kernel Code
+	set_entry(2, GDT_ACCESS_PRESENT | GDT_ACCESS_NONSYS | GDT_ACCESS_RW_ENABLE, 0xC); // Kernel Data
+	set_entry(3, GDT_ACCESS_PRESENT | GDT_ACCESS_NONSYS | GDT_ACCESS_PRIV(3) | GDT_ACCESS_RW_ENABLE, 0xC); // User Data
+	set_entry(4, GDT_ACCESS_PRESENT | GDT_ACCESS_NONSYS | GDT_ACCESS_PRIV(3) | GDT_ACCESS_EXEC | GDT_ACCESS_RW_ENABLE, 0xA); // User Code
 	
 	gdtr.limit = sizeof(gdt) - 1;
 	gdtr.base = (uint64_t)&gdt;
