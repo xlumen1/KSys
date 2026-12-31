@@ -46,7 +46,7 @@ void terminal_sendchar(char c) {
 	}
 }
 
-void terminal_print(char *string) {
+void terminal_print(const char *string) {
 	int i = 0;
 	while (string[i] != '\0') {
 		terminal_sendchar(string[i++]);
