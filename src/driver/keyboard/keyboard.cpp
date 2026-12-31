@@ -2,6 +2,7 @@
 #include "acpi/apic.h"
 #include "idt.h"
 #include "io.h"
+#include "types.h"
 
 namespace {
 
@@ -34,6 +35,8 @@ class Ps2Keyboard {
         return chr;
     }
 
+    bool_t *keystates() { return reinterpret_cast<bool_t *>(m_keystates); }
+
   private:
     static constexpr uint32_t SIZE = 128;
 
@@ -56,13 +59,16 @@ class Ps2Keyboard {
             m_extended = true;
             return;
         }
-        if (m_extended) {
-            m_extended = false;
-            return;
-        } // ignore extended keys
 
         bool released = (code & 0x80U) != 0U;
         code &= 0x7FU;
+
+        m_keystates[code | (m_extended ? 0x100U : 0U)] = !released;
+
+        if (m_extended) {
+            m_extended = false;
+            return;
+        }
 
         if (code == 0x2A) {
             m_lshift = !released;
@@ -85,6 +91,7 @@ class Ps2Keyboard {
 
     volatile char m_buffer[SIZE] = {};
     volatile uint32_t m_head = 0, m_tail = 0;
+    bool m_keystates[KB_KEYMAP_LEN] = {};
     bool m_extended = false, m_lshift = false, m_rshift = false;
 };
 
@@ -94,3 +101,4 @@ Ps2Keyboard keyboard;
 
 extern "C" void keyboardInit() { keyboard.init(); }
 extern "C" int keyboardRead() { return keyboard.read(); }
+extern "C" bool_t *keyboardKeystates() { return keyboard.keystates(); }

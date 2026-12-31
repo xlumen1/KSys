@@ -84,6 +84,31 @@ void kmain(struct BootInfo *kbp_bootinfo) {
         __asm__ volatile("cli");
         int c_in = keyboardRead();
         if (c_in < 0) {
+            bool_t *keymap = keyboardKeystates();
+            if (keymap[KEY_CURSOR_LEFT]) {
+                struct ChrCoord coord = terminalCursorGetpos();
+                coord.column = coord.column > 0 ? coord.column - 1 : 0;
+                terminalCursorSetpos(coord);
+                terminalFlush();
+            }
+            if (keymap[KEY_CURSOR_RIGHT]) {
+                struct ChrCoord coord = terminalCursorGetpos();
+                coord.column = coord.column < g_terminal.width - 1 ? coord.column + 1 : g_terminal.width - 1;
+                terminalCursorSetpos(coord);
+                terminalFlush();
+            }
+            if (keymap[KEY_CURSOR_UP]) {
+                struct ChrCoord coord = terminalCursorGetpos();
+                coord.row = coord.row > 0 ? coord.row - 1 : 0;
+                terminalCursorSetpos(coord);
+                terminalFlush();
+            }
+            if (keymap[KEY_CURSOR_DOWN]) {
+                struct ChrCoord coord = terminalCursorGetpos();
+                coord.row = coord.row < g_terminal.height - 1 ? coord.row + 1 : g_terminal.height - 1;
+                terminalCursorSetpos(coord);
+                terminalFlush();
+            }
             __asm__ volatile("sti; hlt");
             continue;
         }
