@@ -105,5 +105,5 @@ void kernelPanicBasic() {
     terminalPrint("                 ||     ||\n\n");
 
     terminalPrint("KERNEL PANIC!");
-    __asm__ volatile("hlt");
+    __asm__ volatile("cli; hlt");
 }
