@@ -1,6 +1,10 @@
 #pragma once
 #include "types.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define FONT_HEIGHT 8
 #define FONT_WIDTH 6
 
@@ -9,3 +13,6 @@
 
 extern const uint8_t font_data[];
 
+#ifdef __cplusplus
+}
+#endif

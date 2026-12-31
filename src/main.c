@@ -59,6 +59,8 @@ void kmain(struct bootInfo *kbp_bootinfo) {
 		kernel_panic_basic();
 	}
 
+	cxx_init();
+
 	terminal_print(" _______\n");
 	terminal_print("< KSys! >\n");
 	terminal_print(" -------\n");

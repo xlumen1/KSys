@@ -40,12 +40,21 @@ endif
 ifeq ($(origin LD),default)
 	LD := ld.lld
 endif
+ifeq ($(origin CXX),default)
+	CXX := clang++
+endif
 CPY ?= llvm-objcopy
 
-CCFLAGS := -target $(TARGET) -ffreestanding -fno-stack-protector \
-		   -fno-pic -fno-pie -mno-red-zone -mcmodel=kernel -mgeneral-regs-only \
+CCOMMONFLAGS := -target $(TARGET) -ffreestanding -fno-stack-protector \
+			-fno-pic -fno-pie -mno-red-zone -mcmodel=kernel -mgeneral-regs-only \
 			-Wall -Wextra -Wpedantic \
-		   -std=gnu23 -c -I$(INCLUDE) --embed-dir=$(RESOURCES) -g
+			-c -I$(INCLUDE) -g \
+
+
+
+CCFLAGS := $(CCOMMONFLAGS) -std=gnu23 --embed-dir=$(RESOURCES)
+CXXFLAGS := $(CCOMMONFLAGS) -fno-exceptions -fno-rtti -fno-threadsafe-statics -fno-use-cxa-atexit \
+			-std=c++20
 LDFLAGS := -T $(RESOURCES)/linker.ld -nostdlib --no-dynamic-linker -g
 ASFLAGS := -target $(TARGET) -c
 

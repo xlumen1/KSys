@@ -3,6 +3,10 @@
 #include "../ksys.h"
 #include "../types.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define MAX_TERMINAL_BUFFER (1024 * 1024)
 
 struct terminalData {
@@ -30,3 +34,7 @@ uint16_t terminal_cursor_getpos_y();
 
 uint16_t terminal_cursor_getpx_x();
 uint16_t terminal_cursor_getpx_y();
+
+#ifdef __cplusplus
+}
+#endif

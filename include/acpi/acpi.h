@@ -3,6 +3,10 @@
 #include "../ksys.h"
 #include "../types.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 struct acpi_data {
 	char signature[8];
 	uint8_t checksum;
@@ -61,3 +65,6 @@ bool_t acpi_validate(void);
 bool_t acpi_validateXsdt(void);
 void acpi_init(void);
 
+#ifdef __cplusplus
+}
+#endif

@@ -2,6 +2,10 @@
 
 #include "types.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define NULL ((void *)0)
 
 struct bootInfo {
@@ -38,3 +42,9 @@ struct memoryDescriptor {
 extern struct bootInfo *gBootInfo;
 
 void kernel_panic_basic(void);
+
+void cxx_init(void);
+
+#ifdef __cplusplus
+}
+#endif

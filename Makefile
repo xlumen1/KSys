@@ -1,10 +1,12 @@
 include config.mk
 
 ALL_SRC := $(shell find $(SRC) -type f -name "*.c") \
-		   $(shell find $(SRC) -type f -name "*.s")
+		   $(shell find $(SRC) -type f -name "*.s") \
+		   $(shell find $(SRC) -type f -name "*.cpp")
 
 ALL_OBJ := $(patsubst $(SRC)/%.c,$(BUILD)/%.o,$(filter %.c,$(ALL_SRC))) \
-		   $(patsubst $(SRC)/%.s,$(BUILD)/%.o,$(filter %.s,$(ALL_SRC)))
+		   $(patsubst $(SRC)/%.s,$(BUILD)/%.o,$(filter %.s,$(ALL_SRC))) \
+		   $(patsubst $(SRC)/%.cpp,$(BUILD)/%.o,$(filter %.cpp,$(ALL_SRC)))
 
 .PHONY: build clean test
 
@@ -66,6 +68,11 @@ $(BUILD)/%.o: $(SRC)/%.s
 	@mkdir -p $(dir $@)
 	@$(AS) $(ASFLAGS) $< -o $@
 	@printf "AS        $(notdir $<)\n"
+
+$(BUILD)/%.o: $(SRC)/%.cpp
+	@mkdir -p $(dir $@)
+	@$(CXX) $(CXXFLAGS) $< -o $@
+	@printf "CXX       $(notdir $<)\n"
 
 # -----
 

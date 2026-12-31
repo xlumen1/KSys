@@ -3,6 +3,10 @@
 #include "../ksys.h"
 #include "../types.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct {
 	uint8_t r;
 	uint8_t g;
@@ -39,3 +43,6 @@ void video_printchar(char c, uint32_t column, uint32_t row, color_t color);
 void video_print(const char *s, uint32_t column, uint32_t row, color_t color);
 void video_write(const char *s, uint32_t column, uint32_t row, color_t color, size_t n);
 
+#ifdef __cplusplus
+}
+#endif

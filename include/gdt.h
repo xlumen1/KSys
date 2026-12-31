@@ -2,6 +2,10 @@
 
 #include "types.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define GDT_ACCESS_PRESENT 0x91 // Mark accessed
 #define GDT_ACCESS_SYS_PRESENT 0x80
 #define GDT_ACCESS_PRIV(l) ((l % 4) << 5)
@@ -26,3 +30,6 @@
 
 void gdt_init(void);
 
+#ifdef __cplusplus
+}
+#endif
