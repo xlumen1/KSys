@@ -29,7 +29,7 @@ static bool_t lapicInit() {
     __asm__ volatile("rdmsr" : "=a"(low), "=d"(high) : "c"(0x1B));
     if (low & (1U << 10U)) {
         return FALSE;
-    }                 // x2APIC mode: MMIO won't work
+    } // x2APIC mode: MMIO won't work
     low |= 1U << 11U; // Global enable
     __asm__ volatile("wrmsr" : : "a"(low), "d"(high), "c"(0x1B));
 
@@ -39,8 +39,8 @@ static bool_t lapicInit() {
     return TRUE;
 }
 
-static void ioApicWrite(uint64_t base, uint32_t reg,
-                        uint32_t val) { // NOLINT(bugprone-easily-swappable-parameters)
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+static void ioApicWrite(uint64_t base, uint32_t reg, uint32_t val) {
     *(volatile uint32_t *)base = reg;
     *(volatile uint32_t *)(base + 0x10) = val;
 }
@@ -50,8 +50,8 @@ static uint32_t ioApicRead(uint64_t base, uint32_t reg) {
     return *(volatile uint32_t *)(base + 0x10);
 }
 
-static bool_t ioApicRoute(uint8_t irq,
-                          uint8_t vector) { // NOLINT(bugprone-easily-swappable-parameters)
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+static bool_t ioApicRoute(uint8_t irq, uint8_t vector) {
     struct IrqRoute route = g_madt.isa[irq];
 
     for (size_t i = 0; i < g_madt.ioapic_count; i++) {

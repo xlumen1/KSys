@@ -3,3 +3,4 @@ build/
 dist/
 compile_commands.json
 .env
+*.tmp

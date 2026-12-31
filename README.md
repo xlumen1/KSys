@@ -12,6 +12,7 @@ KSys is fully 64 bit, and designed to be over all more cohesive than LumenOS.
 - `lld`
 - `llvm`
 - `make`
+- `awk`
 
 ### Test Dependencies
 - `qemu`

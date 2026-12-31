@@ -1,6 +1,6 @@
 .section .bss
 stack_bottom:
-.skip 16384 # 16 KiB
+    .skip 16384 # 16 KiB
 stack_top:
 
 .section .text.entry
@@ -8,10 +8,10 @@ stack_top:
 .global _start
 .type _start, @function
 _start:
-	mov $stack_top, %rsp
-	cli
+    mov $stack_top, %rsp
+    cli
 
-	jmp kmain
+    jmp kmain
 
-	hlt
-	jmp .
+    hlt
+    jmp .

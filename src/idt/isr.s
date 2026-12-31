@@ -35,38 +35,38 @@
 ISR_TABLE:
 
 # CPU exceptions
-ISR       0   # divide error
-ISR       1   # debug
-ISR       2   # nmi
-ISR       3   # breakpoint
-ISR       4   # overflow
-ISR       5   # bound range
-ISR       6   # invalid opcode
-ISR       7   # device not available
-ISR_ERR   8   # double fault
-ISR       9
-ISR_ERR  10   # invalid tss
-ISR_ERR  11   # segment not present
-ISR_ERR  12   # stack fault
-ISR_ERR  13   # general protection
-ISR_ERR  14   # page fault
-ISR      15
-ISR      16   # x87 error
-ISR_ERR  17   # alignment check
-ISR      18   # machine check
-ISR      19   # simd error
-ISR      20   # virtualization
-ISR_ERR  21   # control protection
-ISR      22
-ISR      23
-ISR      24
-ISR      25
-ISR      26
-ISR      27
-ISR      28
-ISR_ERR  29   # vmm communication
-ISR_ERR  30   # security
-ISR      31
+    ISR       0   # divide error
+    ISR       1   # debug
+    ISR       2   # nmi
+    ISR       3   # breakpoint
+    ISR       4   # overflow
+    ISR       5   # bound range
+    ISR       6   # invalid opcode
+    ISR       7   # device not available
+    ISR_ERR   8   # double fault
+    ISR       9
+    ISR_ERR  10   # invalid tss
+    ISR_ERR  11   # segment not present
+    ISR_ERR  12   # stack fault
+    ISR_ERR  13   # general protection
+    ISR_ERR  14   # page fault
+    ISR      15
+    ISR      16   # x87 error
+    ISR_ERR  17   # alignment check
+    ISR      18   # machine check
+    ISR      19   # simd error
+    ISR      20   # virtualization
+    ISR_ERR  21   # control protection
+    ISR      22
+    ISR      23
+    ISR      24
+    ISR      25
+    ISR      26
+    ISR      27
+    ISR      28
+    ISR_ERR  29   # vmm communication
+    ISR_ERR  30   # security
+    ISR      31
 
 # IRQs / software interrupts
 .set vector, 32

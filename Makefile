@@ -9,6 +9,7 @@ ALL_OBJ := $(patsubst $(SRC)/%.c,$(BUILD)/%.o,$(filter %.c,$(ALL_SRC))) \
 		   $(patsubst $(SRC)/%.cpp,$(BUILD)/%.o,$(filter %.cpp,$(ALL_SRC)))
 
 C_SRC   := $(filter %.c %.cpp,$(ALL_SRC))
+ASM_SRC := $(filter %.s,$(ALL_SRC))
 
 .PHONY: build clean test tidy
 
@@ -53,6 +54,9 @@ debug: $(BINARY) $(OVMF_VARS) $(LOADER)
 tidy:
 	clang-tidy $(C_SRC)
 	clang-format -i $(C_SRC)
+	for f in $(ASM_SRC); do \
+		awk -f util/fmt-asm.awk "$$f" > "$$f.tmp" && mv "$$f.tmp" "$$f"; \
+	done
 
 # -----
 
