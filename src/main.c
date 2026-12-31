@@ -1,5 +1,6 @@
 #include "acpi/apic.h"
 #include "acpi/madt.h"
+#include "driver/keyboard.h"
 #include "ksys.h"
 #include "acpi/acpi.h"
 #include "acpi/madt.h"
@@ -74,10 +75,20 @@ void kmain(struct bootInfo *kbp_bootinfo) {
 	// __asm__ volatile("int3"); // prints and continues
 
 	if (!apic_init()) kernel_panic_basic();
-	__asm__ volatile("sti");
+	keyboard_init();
 
+	for (;;) {
+		__asm__ volatile("cli");
+		int c = keyboard_read();
+		if (c < 0) {
+			__asm__ volatile("sti; hlt");
+			continue;
+		}
 
-	for (;;) {} ;
+		__asm__ volatile("sti");
+		terminal_sendchar(c);
+		terminal_flush();
+	} ;
 }
 
 void kernel_panic_basic() {

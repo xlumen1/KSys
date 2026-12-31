@@ -60,23 +60,9 @@ static bool_t ioapic_route(uint8_t irq, uint8_t vector) {
     return FALSE;
 }
 
-static void ps2_enable_irq(void) {
-    while (inb(0x64) & 2) {}
-    outb(0x64, 0x20); // Read config byte
-    while (!(inb(0x64) & 1)) {}
-    uint8_t config = inb(0x60) | 1; // Enable IRQ1
-    while (inb(0x64) & 2) {}
-    outb(0x64, 0x60); // write it back
-    while (inb(0x64) & 2) {}
-    outb(0x60, config);
-
-    while (inb(0x64) & 1) inb(0x60); // drain stale bytes
-}
-
 bool_t apic_init(void) {
     if (gMadt.has_pic) pic_disable();
     if (!lapic_init()) return FALSE;
     if (!ioapic_route(1, VEC_KEYBOARD)) return FALSE;
-    ps2_enable_irq();
     return TRUE;
 }
