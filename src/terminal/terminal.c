@@ -6,7 +6,8 @@
 #include <stddef.h>
 
 #define MAX_TERMINAL_BUFFER (1024 * 1024)
-char terminal_buffer[MAX_TERMINAL_BUFFER];
+static char terminal_buffer[MAX_TERMINAL_BUFFER];
+static char screen_buffer[MAX_TERMINAL_BUFFER];
 
 struct TerminalData g_terminal = {
     .width = 0,
@@ -20,6 +21,34 @@ void terminalInit() {
     g_terminal.height = master_framebuffer.height / FONT_HEIGHT;
     g_terminal.size = (size_t)(g_terminal.width * g_terminal.height);
     memset(g_terminal.data, 0, MAX_TERMINAL_BUFFER);
+    videoFillRect(
+        (struct PixelRect){
+            .coord = {.xPos = 0, .yPos = 0},
+            .width = master_framebuffer.width,
+            .height = master_framebuffer.height,
+        },
+        (color_t){255, 255, 255});
+}
+
+static void terminalDrawCell(size_t i) {
+    char chr = g_terminal.data[i];
+    size_t column = i % g_terminal.width;
+    size_t row = i / g_terminal.width;
+
+    videoFillRect(
+        (struct PixelRect){
+            .coord = {.xPos = column * FONT_WIDTH, .yPos = row * FONT_HEIGHT},
+            .width = FONT_WIDTH,
+            .height = FONT_HEIGHT,
+        },
+        (color_t){255, 255, 255});
+
+    if (chr != '\0') {
+        videoPrintChar(chr, (struct ChrCoord){.column = column, .row = row},
+                       (color_t){0, 0, 0});
+    }
+
+    screen_buffer[i] = chr;
 }
 
 void terminalSendchar(char chr) {
@@ -79,19 +108,9 @@ void terminalFlush() {
         (color_t){255, 255, 255});
 
     for (size_t i = 0; i < g_terminal.size; i++) {
-        if (g_terminal.data[i] == '\0') {
-            continue;
+        if (g_terminal.data[i] != screen_buffer[i]) {
+            terminalDrawCell(i);
         }
-
-        size_t column = i % g_terminal.width;
-        size_t row = i / g_terminal.width;
-
-        videoPrintChar(g_terminal.data[i],
-                       (struct ChrCoord){
-                           .column = column,
-                           .row = row,
-                       },
-                       (color_t){0, 0, 0});
     }
 }
 
