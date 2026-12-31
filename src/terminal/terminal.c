@@ -9,6 +9,8 @@
 static char terminal_buffer[MAX_TERMINAL_BUFFER];
 static char screen_buffer[MAX_TERMINAL_BUFFER];
 
+static size_t drawn_cursor = 0;
+
 struct TerminalData g_terminal = {
     .width = 0,
     .height = 0,
@@ -44,11 +46,23 @@ static void terminalDrawCell(size_t i) {
         (color_t){255, 255, 255});
 
     if (chr != '\0') {
-        videoPrintChar(chr, (struct ChrCoord){.column = column, .row = row},
-                       (color_t){0, 0, 0});
+        videoPrintChar(chr, (struct ChrCoord){.column = column, .row = row}, (color_t){0, 0, 0});
     }
 
     screen_buffer[i] = chr;
+}
+
+static void terminalDrawCursor(void) {
+    struct PixelCoord pos = terminalCursorGetPosPx();
+
+    // 2-pixel underline at the bottom of the cell
+    videoFillRect(
+        (struct PixelRect){
+            .coord = {.xPos = pos.xPos, .yPos = pos.yPos + FONT_HEIGHT - 2},
+            .width = FONT_WIDTH,
+            .height = 2,
+        },
+        (color_t){0, 0, 0});
 }
 
 void terminalSendchar(char chr) {
@@ -95,23 +109,16 @@ void terminalPrint(const char *string) {
 }
 
 void terminalFlush() {
-    videoFillRect(
-        (struct PixelRect){
-            .coord =
-                (struct PixelCoord){
-                    .xPos = 0,
-                    .yPos = 0,
-                },
-            .width = master_framebuffer.width,
-            .height = master_framebuffer.height,
-        },
-        (color_t){255, 255, 255});
-
+    // Erase the old cursor
+    terminalDrawCell(drawn_cursor);
     for (size_t i = 0; i < g_terminal.size; i++) {
         if (g_terminal.data[i] != screen_buffer[i]) {
             terminalDrawCell(i);
         }
     }
+
+    terminalDrawCursor();
+    drawn_cursor = g_terminal.cursor.row * g_terminal.width + g_terminal.cursor.column;
 }
 
 void terminalCursorSetpos(struct ChrCoord coord) { g_terminal.cursor = coord; }
