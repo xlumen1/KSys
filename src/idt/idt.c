@@ -1,6 +1,7 @@
 #include "terminal/terminal.h"
 #include "acpi/apic.h"
 #include "io.h"
+#include "idt.h"
 
 struct idt_entry {
     uint16_t offset_low;
@@ -23,6 +24,13 @@ struct interrupt_frame {
     uint64_t vector, error_code;
     uint64_t rip, cs, rflags, rsp, ss; // Pushed by the cpu automaticly
 };
+
+static struct { irq_handler_t fn; void *ctx; } irqs[256];
+
+void irq_register(uint8_t vector, irq_handler_t fn, void *ctx) {
+    irqs[vector].ctx = ctx;
+    irqs[vector].fn = fn;
+}
 
 _Static_assert(sizeof(struct idt_entry) == 16, "idt_entry size");
 
@@ -53,9 +61,8 @@ static void print_hex(const char *label, uint64_t value) {
 void isr_handler(struct interrupt_frame *f) {
     if (f->vector == VEC_SPURIOUS) return; // No EOI for spurious
 
-    if (f->vector == VEC_KEYBOARD) { // Yayay
-        uint8_t scancode = inb(0x60);
-        print_hex("Scancode: ", scancode);
+    if (f->vector >= 32 && irqs[f->vector].fn) {
+        irqs[f->vector].fn(irqs[f->vector].ctx);
         lapic_eoi();
         return;
     }
