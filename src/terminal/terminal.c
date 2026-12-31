@@ -68,8 +68,11 @@ static void terminalDrawCursor(void) {
 void terminalSendchar(char chr) {
     switch (chr) {
     case 0x08: // Backspace
-        g_terminal.data[(g_terminal.cursor.row * g_terminal.width) + --g_terminal.cursor.column] =
-            '\0';
+        if (g_terminal.cursor.column > 0) {
+            g_terminal
+                .data[(g_terminal.cursor.row * g_terminal.width) + --g_terminal.cursor.column] =
+                '\0';
+        }
         break;
     case 0x0A: // Line Feed
         g_terminal.cursor.column = 0;
