@@ -16,6 +16,7 @@ struct TerminalData {
 	struct ChrCoord cursor;
 };
 
+// NOLINTNEXTLINE
 extern struct TerminalData g_terminal;
 
 void terminalInit(void);

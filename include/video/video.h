@@ -42,9 +42,13 @@ struct PixelRect {
 typedef uint32_t (*colorAdapter_t)(color_t);
 typedef color_t (*reverseColorAdapter_t)(uint32_t);
 
+// NOLINTNEXTLINE
 extern framebuffer_t master_framebuffer;
 
+// NOLINTNEXTLINE
 extern colorAdapter_t color_adapter;
+
+// NOLINTNEXTLINE
 extern reverseColorAdapter_t reverse_color_adapter;
 
 void videoInit(void);

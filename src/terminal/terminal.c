@@ -32,10 +32,10 @@ void terminalInit() {
         (color_t){255, 255, 255});
 }
 
-static void terminalDrawCell(size_t i) {
-    char chr = g_terminal.data[i];
-    size_t column = i % g_terminal.width;
-    size_t row = i / g_terminal.width;
+static void terminalDrawCell(size_t index) {
+    char chr = g_terminal.data[index];
+    size_t column = index % g_terminal.width;
+    size_t row = index / g_terminal.width;
 
     videoFillRect(
         (struct PixelRect){
@@ -49,7 +49,7 @@ static void terminalDrawCell(size_t i) {
         videoPrintChar(chr, (struct ChrCoord){.column = column, .row = row}, (color_t){0, 0, 0});
     }
 
-    screen_buffer[i] = chr;
+    screen_buffer[index] = chr;
 }
 
 static void terminalDrawCursor(void) {
@@ -121,17 +121,12 @@ void terminalFlush() {
     }
 
     terminalDrawCursor();
-    drawn_cursor = g_terminal.cursor.row * g_terminal.width + g_terminal.cursor.column;
+    drawn_cursor = (g_terminal.cursor.row * g_terminal.width) + g_terminal.cursor.column;
 }
 
 void terminalCursorSetpos(struct ChrCoord coord) { g_terminal.cursor = coord; }
 
-struct ChrCoord terminalCursorGetpos() {
-    return (struct ChrCoord){
-        .column = 0,
-        .row = 0,
-    };
-}
+struct ChrCoord terminalCursorGetpos() { return g_terminal.cursor; }
 
 struct PixelCoord terminalCursorGetPosPx() {
     return (struct PixelCoord){
