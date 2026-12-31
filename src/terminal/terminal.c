@@ -46,6 +46,12 @@ void terminal_sendchar(char c) {
 	}
 }
 
+void terminal_write(const char *string, size_t size) {
+	for (size_t i = 0; i < size; i++) {
+		terminal_sendchar(string[i]);
+	}
+}
+
 void terminal_print(const char *string) {
 	int i = 0;
 	while (string[i] != '\0') {
