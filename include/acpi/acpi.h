@@ -20,6 +20,7 @@ struct acpi_xsdt_header {
 	char signature[4];
 	uint32_t length;
 	uint8_t revision;
+	uint8_t checksum;
 	char oemId[6];
 	char oemTableId[8];
 	uint32_t oemRevision;
@@ -39,6 +40,8 @@ struct acpi_pointers {
 	void *facp;
 	void *facs;
 	void *hest;
+	void *hpet;
+	void *mcfg;
 	void *msct;
 	void *mpst;
 	void *pmtt;
