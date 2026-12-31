@@ -1,31 +1,31 @@
 #pragma once
 
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 typedef struct {
-	uint8_t r;
-	uint8_t g;
-	uint8_t b;
+    uint8_t r;
+    uint8_t g;
+    uint8_t b;
 } color_t;
 
 typedef struct {
-	void *address;
+    void *address;
 
-	uint32_t width;
-	uint32_t height;
+    uint32_t width;
+    uint32_t height;
 
-	uint32_t pitch;
-	uint16_t bpp;
+    uint32_t pitch;
+    uint16_t bpp;
 } framebuffer_t;
 
 struct PixelCoord {
-	uint32_t xPos;
-	uint32_t yPos;
+    uint32_t xPos;
+    uint32_t yPos;
 };
 
 struct ChrCoord {
@@ -34,9 +34,9 @@ struct ChrCoord {
 };
 
 struct PixelRect {
-	struct PixelCoord coord;
-	uint32_t width;
-	uint32_t height;
+    struct PixelCoord coord;
+    uint32_t width;
+    uint32_t height;
 };
 
 typedef uint32_t (*colorAdapter_t)(color_t);

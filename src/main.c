@@ -93,7 +93,8 @@ void kmain(struct BootInfo *kbp_bootinfo) {
             }
             if (keymap[KEY_CURSOR_RIGHT]) {
                 struct ChrCoord coord = terminalCursorGetpos();
-                coord.column = coord.column < g_terminal.width - 1 ? coord.column + 1 : g_terminal.width - 1;
+                coord.column =
+                    coord.column < g_terminal.width - 1 ? coord.column + 1 : g_terminal.width - 1;
                 terminalCursorSetpos(coord);
                 terminalFlush();
             }
@@ -105,7 +106,8 @@ void kmain(struct BootInfo *kbp_bootinfo) {
             }
             if (keymap[KEY_CURSOR_DOWN]) {
                 struct ChrCoord coord = terminalCursorGetpos();
-                coord.row = coord.row < g_terminal.height - 1 ? coord.row + 1 : g_terminal.height - 1;
+                coord.row =
+                    coord.row < g_terminal.height - 1 ? coord.row + 1 : g_terminal.height - 1;
                 terminalCursorSetpos(coord);
                 terminalFlush();
             }

@@ -6,8 +6,15 @@
 extern "C" {
 #endif
 
-struct IoApic { uint8_t id; uint32_t address; uint32_t gsi_base; };
-struct IrqRoute { uint32_t gsi; uint16_t flags; };
+struct IoApic {
+    uint8_t id;
+    uint32_t address;
+    uint32_t gsi_base;
+};
+struct IrqRoute {
+    uint32_t gsi;
+    uint16_t flags;
+};
 
 struct MadtInfo {
     uint64_t lapic_address;

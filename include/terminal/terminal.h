@@ -9,11 +9,11 @@ extern "C" {
 #define MAX_TERMINAL_BUFFER (1024 * 1024)
 
 struct TerminalData {
-	uint16_t width;
-	uint16_t height;
-	size_t size;
-	char *data;
-	struct ChrCoord cursor;
+    uint16_t width;
+    uint16_t height;
+    size_t size;
+    char *data;
+    struct ChrCoord cursor;
 };
 
 // NOLINTNEXTLINE
