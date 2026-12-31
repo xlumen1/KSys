@@ -39,3 +39,17 @@ void kmain(struct bootInfo *kbp_bootinfo) {
 
 	for (;;) {} ;
 }
+
+void kernel_panic_basic() {
+	terminal_print(" ________\n");
+	terminal_print("< Moops! >\n");
+	terminal_print(" --------\n");
+	terminal_print("         \\   ^__^\n");
+	terminal_print("          \\  (..)\\_______\n");
+	terminal_print("             (__)\\       )\\/\\\n");
+	terminal_print("                 ||----w |\n");
+	terminal_print("                 ||     ||\n\n");
+
+	terminal_print("KERNEL PANIC!");
+	__asm__ volatile("hlt");
+}

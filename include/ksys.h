@@ -37,3 +37,4 @@ struct memoryDescriptor {
 
 extern struct bootInfo *gBootInfo;
 
+void kernel_panic_basic(void);
