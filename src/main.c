@@ -3,6 +3,7 @@
 #include "video/video.h"
 #include "terminal/terminal.h"
 #include "gdt.h"
+#include "idt.h"
 
 struct bootInfo *gBootInfo;
 
@@ -13,6 +14,7 @@ void kmain(struct bootInfo *kbp_bootinfo) {
 	terminal_init();
 
 	gdt_init();
+	idt_init();
 
 	if (acpi_validate() && acpi_validateXsdt()) {
 		terminal_print("ACPI Validated\n\n");
@@ -28,6 +30,12 @@ void kmain(struct bootInfo *kbp_bootinfo) {
 	terminal_print("            (__)\\       )\\/\\\n");
 	terminal_print("                ||----w |\n");
 	terminal_print("                ||     ||\n");
+
+	// __asm__ volatile("sti");
+
+	// Testing code
+	__asm__ volatile("int3"); // prints and continues
+	__asm__ volatile("ud2");  // print vector six then halt
 
 	for (;;) {} ;
 }
