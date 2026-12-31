@@ -1,4 +1,6 @@
 #include "terminal/terminal.h"
+#include "acpi/apic.h"
+#include "io.h"
 
 struct idt_entry {
     uint16_t offset_low;
@@ -49,6 +51,15 @@ static void print_hex(const char *label, uint64_t value) {
 }
 
 void isr_handler(struct interrupt_frame *f) {
+    if (f->vector == VEC_SPURIOUS) return; // No EOI for spurious
+
+    if (f->vector == VEC_KEYBOARD) { // Yayay
+        uint8_t scancode = inb(0x60);
+        print_hex("Scancode: ", scancode);
+        lapic_eoi();
+        return;
+    }
+
     print_hex("Interrupt vector: ", f->vector);
     print_hex("Error code:", f->error_code);
     print_hex("RIP: ", f->rip);

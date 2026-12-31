@@ -1,3 +1,4 @@
+#include "acpi/apic.h"
 #include "acpi/madt.h"
 #include "ksys.h"
 #include "acpi/acpi.h"
@@ -70,11 +71,8 @@ void kmain(struct bootInfo *kbp_bootinfo) {
 	// Testing code
 	// __asm__ volatile("int3"); // prints and continues
 
-	print_hex("LAPIC Address: ", gMadt.lapic_address);
-	terminal_print("IOAPIC Addresses:\n");
-	for (size_t i = 0; i < gMadt.ioapic_count; i++) {
-		print_hex("", gMadt.ioapics[i].address);
-	}
+	if (!apic_init()) kernel_panic_basic();
+	__asm__ volatile("sti");
 
 
 	for (;;) {} ;
