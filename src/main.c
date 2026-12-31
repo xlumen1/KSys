@@ -1,11 +1,24 @@
+#include "acpi/madt.h"
 #include "ksys.h"
 #include "acpi/acpi.h"
+#include "acpi/madt.h"
 #include "video/video.h"
 #include "terminal/terminal.h"
 #include "gdt.h"
 #include "idt.h"
+#include "util.h"
 
 struct bootInfo *gBootInfo;
+
+static void print_hex(const char *label, uint64_t value) {
+	char buf[19] = "0x";
+	for (int i = 0; i < 16; i++)
+		buf[2 + i] = "0123456789ABCDEF"[(value >> (60 - 4 * i)) & 0xF];
+	buf[18] = '\0';
+	terminal_print(label);
+	terminal_print(buf);
+	terminal_print("\n");
+}
 
 void kmain(struct bootInfo *kbp_bootinfo) {
 	gBootInfo = kbp_bootinfo;
@@ -18,8 +31,31 @@ void kmain(struct bootInfo *kbp_bootinfo) {
 
 	if (acpi_validate() && acpi_validateXsdt()) {
 		terminal_print("ACPI Validated\n\n");
+		acpi_init();
 	} else {
 		terminal_print("ACPI Validation Failure\n\n");
+		kernel_panic_basic();
+	}
+
+	struct acpi_xsdt_header *xsdt = gAcpiTables.xsdt;
+	print_hex("XSDT: ", (uint64_t)xsdt);
+	print_hex("MADT: ", (uint64_t)gAcpiTables.apic);
+	
+	if (xsdt) {
+		size_t count = (xsdt->length - sizeof(*xsdt)) / 8;
+		for (size_t i = 0; i < count; i++) {
+			uint64_t addr;
+			memcpy(&addr, (uint8_t *)xsdt + sizeof(*xsdt) + i * 8, 8);
+		
+			char sig[6] = {0};
+			memcpy(sig, (void *)addr, 4);
+			sig[4] = ' ';
+			print_hex(sig, addr);
+		}
+	}
+
+	if (!madt_parse()) {
+		kernel_panic_basic();
 	}
 
 	terminal_print(" _______\n");
@@ -31,11 +67,15 @@ void kmain(struct bootInfo *kbp_bootinfo) {
 	terminal_print("                ||----w |\n");
 	terminal_print("                ||     ||\n");
 
-	// __asm__ volatile("sti");
-
 	// Testing code
-	__asm__ volatile("int3"); // prints and continues
-	__asm__ volatile("ud2");  // print vector six then halt
+	// __asm__ volatile("int3"); // prints and continues
+
+	print_hex("LAPIC Address: ", gMadt.lapic_address);
+	terminal_print("IOAPIC Addresses:\n");
+	for (size_t i = 0; i < gMadt.ioapic_count; i++) {
+		print_hex("", gMadt.ioapics[i].address);
+	}
+
 
 	for (;;) {} ;
 }
