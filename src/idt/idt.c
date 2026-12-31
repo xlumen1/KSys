@@ -70,6 +70,8 @@ void idt_init() {
         set_gate(i, isr_table[i]);
     }
 
+    idt[8].ist = 1; // Double fault gets its own stack
+
     struct idt_ptr idtr = { sizeof(idt) - 1, (uint64_t) idt };
     __asm__ volatile("lidt %0" : : "m"(idtr));
 }
