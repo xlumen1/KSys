@@ -4,8 +4,8 @@
 extern "C" {
 #endif
 
-void keyboard_init(void);
-int keyboard_read(void); // next character, or -1 if none
+void keyboardInit(void);
+int keyboardRead(void); // next character, or -1 if none
 
 #ifdef __cplusplus
 }

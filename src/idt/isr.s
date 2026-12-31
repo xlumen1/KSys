@@ -30,9 +30,9 @@
 .endm
 
 .section .rodata
-.global isr_table
+.global ISR_TABLE
 .balign 8
-isr_table:
+ISR_TABLE:
 
 # CPU exceptions
 ISR       0   # divide error
@@ -95,7 +95,7 @@ isr_common:
     pushq %r15
     cld
     movq %rsp, %rdi
-    call isr_handler
+    call isrHandler
     popq %r15
     popq %r14
     popq %r13

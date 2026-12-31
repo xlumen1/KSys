@@ -1,13 +1,12 @@
 #pragma once
 
-#include "../ksys.h"
 #include "../types.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-struct acpi_data {
+struct AcpiData {
 	char signature[8];
 	uint8_t checksum;
 	char oemId[6];
@@ -20,7 +19,7 @@ struct acpi_data {
 	uint8_t reserved[3];
 } __attribute__((packed));
 
-struct acpi_xsdt_header {
+struct AcpiXsdtHeader {
 	char signature[4];
 	uint32_t length;
 	uint8_t revision;
@@ -32,7 +31,7 @@ struct acpi_xsdt_header {
 	uint32_t creatorRevision;
 } __attribute__((packed));
 
-struct acpi_pointers {
+struct AcpiPointers {
 	void *apic;
 	void *bgrt;
 	void *bert;
@@ -59,11 +58,11 @@ struct acpi_pointers {
 	void *xsdt;
 };
 
-extern struct acpi_pointers gAcpiTables;
+extern struct AcpiPointers g_acpi_tables;
 
-bool_t acpi_validate(void);
-bool_t acpi_validateXsdt(void);
-void acpi_init(void);
+bool_t acpiValidate(void);
+bool_t acpiValidateXsdt(void);
+void acpiInit(void);
 
 #ifdef __cplusplus
 }

@@ -1,7 +1,6 @@
 #pragma once
 
-#include "../ksys.h"
-#include "../types.h"
+#include "video/video.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -9,31 +8,27 @@ extern "C" {
 
 #define MAX_TERMINAL_BUFFER (1024 * 1024)
 
-struct terminalData {
+struct TerminalData {
 	uint16_t width;
 	uint16_t height;
 	size_t size;
 	char *data;
-	uint16_t cursor_x;
-	uint16_t cursor_y;
+	struct ChrCoord cursor;
 };
 
-extern struct terminalData gTerminal;
+extern struct TerminalData g_terminal;
 
-void terminal_init(void);
+void terminalInit(void);
 
-void terminal_sendchar(char c);
-void terminal_print(const char *string);
-void terminal_write(const char *string, size_t size);
-void terminal_flush();
+void terminalSendchar(char chr);
+void terminalPrint(const char *str);
+void terminalWrite(const char *string, size_t size);
+void terminalFlush(void);
 
-void terminal_cursor_setpos(uint16_t x, uint16_t y);
+void terminalCursorSetpos(struct ChrCoord coord);
 
-uint16_t terminal_cursor_getpos_x();
-uint16_t terminal_cursor_getpos_y();
-
-uint16_t terminal_cursor_getpx_x();
-uint16_t terminal_cursor_getpx_y();
+struct ChrCoord terminalCursorGetpos(void);
+struct PixelCoord terminalCursorGetPosPx(void);
 
 #ifdef __cplusplus
 }

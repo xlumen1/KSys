@@ -1,112 +1,160 @@
 #include "video/video.h"
 #include "font.h"
+#include "ksys.h"
 
-framebuffer_t masterFramebuffer = (framebuffer_t) {0};
+framebuffer_t master_framebuffer = (framebuffer_t){
+    .address = nullptr,
+    .bpp = 0,
+    .height = 0,
+    .width = 0,
+    .pitch = 0,
+};
 
-colorAdapter_t colorAdapter = NULL;
-reverseColorAdapter_t reverseColorAdapter = NULL;
+colorAdapter_t color_adapter = nullptr;
+reverseColorAdapter_t reverse_color_adapter = nullptr;
 
-uint32_t bga_coloradapter(color_t color) {
-	return ((uint32_t)color.r << 16) | ((uint32_t)color.g << 8) | ((uint32_t)color.b);
+static uint32_t bgaColoradapter(color_t color) {
+    return ((uint32_t)color.r << 16U) | ((uint32_t)color.g << 8U) | ((uint32_t)color.b);
 }
 
-color_t bga_reversecoloradapter(uint32_t color) {
-	return (color_t) {
-		.r = (color >> 16) & 0xFF,
-		.g = (color >> 8) & 0xFF,
-		.b = color & 0xFF
-	};
+static color_t bgaReverseColoradapter(uint32_t color) {
+    return (color_t){
+        .r = (color >> 16U) & 0xFFU,
+        .g = (color >> 8U) & 0xFFU,
+        .b = color & 0xFFU,
+    };
 }
 
-void video_init(void) {
-	colorAdapter = bga_coloradapter;
-	reverseColorAdapter = bga_reversecoloradapter;
+void videoInit() {
+    color_adapter = bgaColoradapter;
+    reverse_color_adapter = bgaReverseColoradapter;
 
-	masterFramebuffer.address = gBootInfo->framebuffer.address;
-	masterFramebuffer.pitch = gBootInfo->framebuffer.pitch;
-	masterFramebuffer.bpp = gBootInfo->framebuffer.bpp;
-	masterFramebuffer.width = gBootInfo->framebuffer.width;
-	masterFramebuffer.height = gBootInfo->framebuffer.height;
+    master_framebuffer.address = g_boot_info->framebuffer.address;
+    master_framebuffer.pitch = g_boot_info->framebuffer.pitch;
+    master_framebuffer.bpp = g_boot_info->framebuffer.bpp;
+    master_framebuffer.width = g_boot_info->framebuffer.width;
+    master_framebuffer.height = g_boot_info->framebuffer.height;
 }
 
-static inline void isetp(uint32_t x, uint32_t y, uint32_t color) {
-	if (x >= masterFramebuffer.width || y >= masterFramebuffer.height) {
-		return;
-	}
+static inline void isetp(struct PixelCoord pos, uint32_t color) {
+    if (pos.xPos >= master_framebuffer.width || pos.yPos >= master_framebuffer.height) {
+        return;
+    }
 
-	uint32_t *fb = masterFramebuffer.address;
-	int yoff = y * (masterFramebuffer.pitch/4);
-	fb[yoff+x] = color;
+    uint32_t *framebuffer = master_framebuffer.address;
+    uint32_t yoff = pos.yPos * (master_framebuffer.pitch / 4);
+    framebuffer[yoff + pos.xPos] = color;
 }
 
-void video_setpixel(uint32_t x, uint32_t y, color_t color) {
-	uint32_t c = colorAdapter(color);
+void videoSetPixel(struct PixelCoord pos, color_t color) {
+    uint32_t col = color_adapter(color);
 
-	isetp(x, y, c);
+    isetp(pos, col);
 }
 
-color_t video_getpixel(uint32_t x, uint32_t y) {
-	if (x >= masterFramebuffer.width || y >= masterFramebuffer.height) {
-		return (color_t) {
-					.r = 0,
-					.g = 0,
-					.b = 0
-				};
-	}
+color_t videoGetPixel(struct PixelCoord pos) {
+    if (pos.xPos >= master_framebuffer.width || pos.yPos >= master_framebuffer.height) {
+        return (color_t){
+            .r = 0,
+            .g = 0,
+            .b = 0,
+        };
+    }
 
-	uint32_t *fb = masterFramebuffer.address;
-	int yoff = y * (masterFramebuffer.pitch/4);
-	return reverseColorAdapter(fb[yoff+x]);
+    uint32_t *framebuffer = master_framebuffer.address;
+    uint32_t yoff = pos.yPos * (master_framebuffer.pitch / 4);
+    return reverse_color_adapter(framebuffer[yoff + pos.xPos]);
 }
 
-void video_rect(uint32_t x, uint32_t y, uint32_t width, uint32_t height, color_t color) {
-	uint32_t c = colorAdapter(color);
-	for (uint32_t h = 0; h < width; h++) {
-		isetp(x+h, y, c);
-		isetp(x+h, y+height-1, c);
-	}
+void videoRect(struct PixelRect rect, color_t color) {
+    uint32_t col = color_adapter(color);
 
-	for (uint32_t v = 0; v < height; v++) {
-		isetp(x, y+v, c);
-		isetp(x+width-1, y+v, c);
-	}
+    for (uint32_t h_pos = 0; h_pos < rect.height; h_pos++) {
+        isetp(
+            (struct PixelCoord){
+                .xPos = rect.coord.xPos + h_pos,
+                .yPos = rect.coord.yPos,
+            },
+            col);
+
+        isetp(
+            (struct PixelCoord){
+                .xPos = rect.coord.xPos + h_pos,
+                rect.coord.yPos + rect.height - 1,
+            },
+            col);
+    }
+
+    for (uint32_t v_pos = 0; v_pos < rect.width; v_pos++) {
+        isetp(
+            (struct PixelCoord){
+                .xPos = rect.coord.xPos,
+                .yPos = rect.coord.yPos + v_pos,
+            },
+            col);
+
+        isetp(
+            (struct PixelCoord){
+                .xPos = rect.coord.xPos + rect.width - 1,
+                .yPos = rect.coord.yPos + v_pos,
+            },
+            col);
+    }
 }
 
-void video_fillrect(uint32_t x, uint32_t y, uint32_t width, uint32_t height, color_t color) {
-	uint32_t c = colorAdapter(color);
-	for (uint32_t v = 0; v < height; v++) {
-		for (uint32_t h = 0; h < width; h++) {
-			isetp(x+h, y+v, c);
-		}
-	}
+void videoFillRect(struct PixelRect rect, color_t color) {
+    uint32_t col = color_adapter(color);
+
+    for (uint32_t v_pos = 0; v_pos < rect.height; v_pos++) {
+        for (uint32_t h_pos = 0; h_pos < rect.width; h_pos++) {
+            isetp(
+                (struct PixelCoord){
+                    .xPos = rect.coord.xPos + h_pos,
+                    .yPos = rect.coord.yPos + v_pos,
+                },
+                col);
+        }
+    }
 }
 
-void video_printchar(char chr, uint32_t column, uint32_t row, color_t color) {
-	uint32_t c = colorAdapter(color);
+void videoPrintChar(char chr, struct ChrCoord pos, color_t color) {
+    uint32_t col = color_adapter(color);
 
-	uint32_t bx = column * FONT_WIDTH;
-	uint32_t by = row * FONT_HEIGHT;
+    uint32_t base_x = pos.column * FONT_WIDTH;
+    uint32_t base_y = pos.row * FONT_HEIGHT;
 
-	for (uint32_t y = 0; y < FONT_HEIGHT; y++) {
-		for (uint32_t x = 0; x < FONT_WIDTH; x++) {
-			if (FONT_BIT(chr, x, y) != 0) {
-				isetp(bx+x, by+y, c);
-			}
-		}
-	}
+    for (uint32_t y_pos = 0; y_pos < FONT_HEIGHT; y_pos++) {
+        for (uint32_t x_pos = 0; x_pos < FONT_WIDTH; x_pos++) {
+            if (FONT_BIT((uint8_t)chr, x_pos, y_pos) != 0) {
+                isetp(
+                    (struct PixelCoord){
+                        .xPos = base_x + x_pos,
+                        .yPos = base_y + y_pos,
+                    },
+                    col);
+            }
+        }
+    }
 }
 
-void video_print(const char *s, uint32_t column, uint32_t row, color_t color) {
-	int i = 0;
-	while (s[i] != '\0') {
-		video_printchar(s[i], column+i, row, color);
-		i++;
-	}
+void videoPrint(const char *str, struct ChrCoord pos, color_t color) {
+    for (size_t i = 0; str[i] != '\0'; i++) {
+        videoPrintChar(str[i],
+                       (struct ChrCoord){
+                           .column = pos.column + i,
+                           .row = pos.row + i,
+                       },
+                       color);
+    }
 }
 
-void video_write(const char *s, uint32_t column, uint32_t row, color_t color, size_t n) {
-	for (size_t i = 0; i < n; i++) {
-		video_printchar(s[i], column+i, row, color);
-	}
+void videoWrite(const char *str, struct ChrCoord pos, color_t color, size_t num) {
+    for (size_t i = 0; i < num; i++) {
+        videoPrintChar(str[i],
+                       (struct ChrCoord){
+                           .column = pos.column + i,
+                           .row = pos.row + i,
+                       },
+                       color);
+    }
 }
-

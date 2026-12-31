@@ -6,9 +6,7 @@
 extern "C" {
 #endif
 
-#define NULL ((void *)0)
-
-struct bootInfo {
+struct BootInfo {
 	void         *acpiTableAddress;
 	struct {
 		void     *address;
@@ -30,7 +28,7 @@ struct bootInfo {
 	} memory;
 };
 
-struct memoryDescriptor {
+struct MemoryDescriptor {
 	uint32_t type;
 	uint32_t pad;
 	uint64_t physicalStart;
@@ -39,11 +37,11 @@ struct memoryDescriptor {
 	uint64_t attribute;
 };
 
-extern struct bootInfo *gBootInfo;
+extern struct BootInfo *g_boot_info; // NOLINT(bugprone-dynamic-static-initializers)
 
-void kernel_panic_basic(void);
+void kernelPanicBasic(void);
 
-void cxx_init(void);
+void cxxInit(void);
 
 #ifdef __cplusplus
 }

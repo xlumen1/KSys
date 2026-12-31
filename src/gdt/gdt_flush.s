@@ -1,8 +1,8 @@
 .section .text
 
-.global gdt_flush
-.type gdt_flush, @function
-gdt_flush:
+.global gdtFlush
+.type gdtFlush, @function
+gdtFlush:
 	lgdt (%rdi)
 	movw $0x10, %ax
 	movw %ax, %ds

@@ -3,53 +3,71 @@
 #include "types.h"
 #include "util.h"
 
-struct madt_info gMadt;
+struct MadtInfo g_madt;
 
-static uint32_t read32(const uint8_t *p) {
-    uint32_t v;
-    memcpy(&v, p, 4);
-    return v;
+static uint32_t read32(const uint8_t *ptr) {
+    uint32_t val;
+    memcpy(&val, ptr, 4);
+    return val;
 }
 
-bool_t madt_parse() {
-    const uint8_t *madt = gAcpiTables.apic;
-    if (!madt) return FALSE;
+static bool_t parseEntry(const uint8_t *ptr, const uint8_t *end, uint8_t type, uint8_t len) {
+    if (len < 2 || len > end - ptr) {
+        return FALSE;
+    } // Malformed
 
-    uint32_t length = read32(madt + 4);
-    if (length < 44) return FALSE;
-
-    gMadt.lapic_address = read32(madt + 36);
-    gMadt.has_pic = (read32(madt + 40) & 1) != 0;
-
-    for (int i = 0; i < 16; i++) {
-        gMadt.isa[i] = (struct irq_route){ .gsi = i };
-    }
-
-    const uint8_t *p = madt + 44;
-    const uint8_t *end = madt + length;
-
-    while (end - p >= 2) {
-        uint8_t type = p[0], len = p[1];
-        if (len < 2 || len > end - p) return FALSE; // Malformed
-
-        if (type == 0 && len >= 8) { // CPU's local APIC
-            if ((read32(p + 4) & 1) && gMadt.cpu_count < 64)
-                gMadt.cpu_apic_ids[gMadt.cpu_count++] = p[3];
-        } else if (type ==1 && len >= 12) { // IO APIC
-            if (gMadt.ioapic_count < 8)
-                gMadt.ioapics[gMadt.ioapic_count++] =
-                    (struct ioapic) { p[2], read32(p + 4), read32(p + 8) };
-        } else if (type == 2 && len >= 10) { // Interrupt source override
-            if (p[3] < 16) {
-                gMadt.isa[p[3]].gsi = read32(p + 4);
-                memcpy(&gMadt.isa[p[3]].flags, p + 8, 2);
-            }
-        } else if (type == 5 && len >= 12) { // LAPIC address
-            memcpy(&gMadt.lapic_address, p + 4, 8);
+    if (type == 0 && len >= 8) { // CPU's local APIC
+        if ((read32(ptr + 4U) & 1U) && g_madt.cpu_count < 64U) {
+            g_madt.cpu_apic_ids[g_madt.cpu_count++] = ptr[3];
         }
 
-        p += len;
+    } else if (type == 1 && len >= 12) { // IO APIC
+        if (g_madt.ioapic_count < 8) {
+            g_madt.ioapics[g_madt.ioapic_count++] =
+                (struct IoApic){ptr[2], read32(ptr + 4), read32(ptr + 8)};
+        }
+
+    } else if (type == 2 && len >= 10) { // Interrupt source override
+        if (ptr[3] < 16) {
+            g_madt.isa[ptr[3]].gsi = read32(ptr + 4);
+            memcpy(&g_madt.isa[ptr[3]].flags, ptr + 8, 2);
+        }
+
+    } else if (type == 5 && len >= 12) { // LAPIC address
+        memcpy(&g_madt.lapic_address, ptr + 4, 8);
+    }
+    return TRUE;
+}
+
+bool_t madtParse() {
+    const uint8_t *madt = g_acpi_tables.apic;
+    if (!madt) {
+        return FALSE;
     }
 
-    return gMadt.ioapic_count > 0;
+    uint32_t length = read32(madt + 4);
+    if (length < 44) {
+        return FALSE;
+    }
+
+    g_madt.lapic_address = read32(madt + 36);
+    g_madt.has_pic = (read32(madt + 40U) & 1U) != 0U;
+
+    for (int i = 0; i < 16; i++) {
+        g_madt.isa[i] = (struct IrqRoute){.gsi = i};
+    }
+
+    const uint8_t *ptr = madt + 44;
+    const uint8_t *end = madt + length;
+
+    while (end - ptr >= 2) {
+        uint8_t type = ptr[0];
+        uint8_t len = ptr[1];
+        if (!parseEntry(ptr, end, type, len)) {
+            return FALSE;
+        }
+        ptr += len;
+    }
+
+    return g_madt.ioapic_count > 0;
 }

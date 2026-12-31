@@ -5,11 +5,11 @@
 extern "C" {
 #endif
 
-#define VEC_KEYBOARD 0x21
-#define VEC_SPURIOUS 0xFF
+#define VEC_KEYBOARD 0x21U
+#define VEC_SPURIOUS 0xFFU
 
-bool_t apic_init(void);
-void lapic_eoi(void);
+bool_t apicInit(void);
+void lapicEoi(void);
 
 #ifdef __cplusplus
 }

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../ksys.h"
-#include "../types.h"
+#include <stdint.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -23,25 +23,41 @@ typedef struct {
 	uint16_t bpp;
 } framebuffer_t;
 
+struct PixelCoord {
+	uint32_t xPos;
+	uint32_t yPos;
+};
+
+struct ChrCoord {
+    uint16_t column;
+    uint16_t row;
+};
+
+struct PixelRect {
+	struct PixelCoord coord;
+	uint32_t width;
+	uint32_t height;
+};
+
 typedef uint32_t (*colorAdapter_t)(color_t);
 typedef color_t (*reverseColorAdapter_t)(uint32_t);
 
-extern framebuffer_t masterFramebuffer;
+extern framebuffer_t master_framebuffer;
 
-extern colorAdapter_t colorAdapter;
-extern reverseColorAdapter_t reverseColorAdapter;
+extern colorAdapter_t color_adapter;
+extern reverseColorAdapter_t reverse_color_adapter;
 
-void video_init(void);
+void videoInit(void);
 
-void video_setpixel(uint32_t x, uint32_t y, color_t color);
-color_t video_getpixel(uint32_t x, uint32_t y);
+void videoSetPixel(struct PixelCoord pos, color_t color);
+color_t videoGetPixel(struct PixelCoord pos);
 
-void video_rect(uint32_t x, uint32_t y, uint32_t width, uint32_t height, color_t color);
-void video_fillrect(uint32_t x, uint32_t y, uint32_t width, uint32_t height, color_t color);
+void videoRect(struct PixelRect rect, color_t color);
+void videoFillRect(struct PixelRect rect, color_t color);
 
-void video_printchar(char c, uint32_t column, uint32_t row, color_t color);
-void video_print(const char *s, uint32_t column, uint32_t row, color_t color);
-void video_write(const char *s, uint32_t column, uint32_t row, color_t color, size_t n);
+void videoPrintChar(char chr, struct ChrCoord pos, color_t color);
+void videoPrint(const char *str, struct ChrCoord pos, color_t color);
+void videoWrite(const char *str, struct ChrCoord pos, color_t color, size_t num);
 
 #ifdef __cplusplus
 }

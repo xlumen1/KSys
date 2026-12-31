@@ -1,6 +1,5 @@
 #include "font.h"
 
-const uint8_t font_data[] = {
-	#embed "font.dat"
+const uint8_t FONT_DATA[] = {
+#embed "font.dat"
 };
-

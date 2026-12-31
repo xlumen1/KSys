@@ -1,95 +1,106 @@
-#include "terminal/terminal.h"
+#include "idt.h"
 #include "acpi/apic.h"
 #include "io.h"
-#include "idt.h"
+#include "terminal/terminal.h"
 
-struct idt_entry {
+struct IdtEntry {
     uint16_t offset_low;
     uint16_t selector;
     uint8_t ist;
     uint8_t type_attr;
     uint16_t offset_mid;
     uint32_t offset_high;
-    uint32_t :32; // Reserved space
+    uint32_t : 32; // Reserved space
 } __attribute__((packed));
 
-struct idt_ptr {
+struct IdtPtr {
     uint16_t limit;
     uint64_t base;
 } __attribute__((packed));
 
-struct interrupt_frame {
+struct InterruptFrame {
     uint64_t r15, r14, r13, r12, r11, r10, r9, r8;
     uint64_t rbp, rdi, rsi, rdx, rcx, rbx, rax;
     uint64_t vector, error_code;
     uint64_t rip, cs, rflags, rsp, ss; // Pushed by the cpu automaticly
 };
 
-static struct { irq_handler_t fn; void *ctx; } irqs[256];
+static struct {
+    irq_handler_t func;
+    void *ctx;
+} irqs[256];
 
-void irq_register(uint8_t vector, irq_handler_t fn, void *ctx) {
+void irqRegister(uint8_t vector, irq_handler_t func, void *ctx) {
     irqs[vector].ctx = ctx;
-    irqs[vector].fn = fn;
+    irqs[vector].func = func;
 }
 
-_Static_assert(sizeof(struct idt_entry) == 16, "idt_entry size");
+_Static_assert(sizeof(struct IdtEntry) == 16, "idt_entry size");
 
-static struct idt_entry idt[256] __attribute__((aligned(16)));
-extern const uint64_t isr_table[256];
+static struct IdtEntry idt[256] __attribute__((aligned(16)));
+extern const uint64_t ISR_TABLE[256];
 
-static void set_gate(int vector, uint64_t handler) {
-    idt[vector] = (struct idt_entry) {
-        .offset_low  = handler & 0xFFFF,
-        .selector    = 0x08, // Kernel code segment  TODO: Move segment numbers into gdt header for use in other places
-        .type_attr   = 0x8E, // present, DPT 0, interrupt gate
-        .offset_mid  = (handler >> 16) & 0xFFFF,
-        .offset_high = handler >> 32
+static void setGate(int vector, uint64_t handler) {
+    idt[vector] = (struct IdtEntry){
+        .offset_low = handler & 0xFFFFU,
+        .selector = 0x08U,  // Kernel code segment  TODO: Move segment numbers into gdt header for
+                            // use in other places
+        .type_attr = 0x8EU, // present, DPT 0, interrupt gate
+        .offset_mid = (handler >> 16U) & 0xFFFFU,
+        .offset_high = handler >> 32U,
     };
 }
 
 // This is temporary until I have actual handling
-static void print_hex(const char *label, uint64_t value) {
-	char buf[19] = "0x";
-	for (int i = 0; i < 16; i++)
-		buf[2 + i] = "0123456789ABCDEF"[(value >> (60 - 4 * i)) & 0xF];
-	buf[18] = '\0';
-	terminal_print(label);
-	terminal_print(buf);
-	terminal_print("\n");
+static void printHex(const char *label, uint64_t value) {
+    char buf[19] = "0x";
+    for (int i = 0; i < 16; i++) {
+        buf[2 + i] = "0123456789ABCDEF"[(value >> (60U - (4U * i))) & 0xFU];
+    }
+
+    buf[18] = '\0';
+    terminalPrint(label);
+    terminalPrint(buf);
+    terminalPrint("\n");
 }
 
-void isr_handler(struct interrupt_frame *f) {
-    if (f->vector == VEC_SPURIOUS) return; // No EOI for spurious
+void isrHandler(struct InterruptFrame *frame) {
+    if (frame->vector == VEC_SPURIOUS) {
+        return;
+    } // No EOI for spurious
 
-    if (f->vector >= 32 && irqs[f->vector].fn) {
-        irqs[f->vector].fn(irqs[f->vector].ctx);
-        lapic_eoi();
+    if (frame->vector >= 32 && irqs[frame->vector].func) {
+        irqs[frame->vector].func(irqs[frame->vector].ctx);
+        lapicEoi();
         return;
     }
 
-    print_hex("Interrupt vector: ", f->vector);
-    print_hex("Error code:", f->error_code);
-    print_hex("RIP: ", f->rip);
+    printHex("Interrupt vector: ", frame->vector);
+    printHex("Error code:", frame->error_code);
+    printHex("RIP: ", frame->rip);
 
-    if (f->vector == 14) { // Page fault: CR2 holds the address
+    if (frame->vector == 14) { // Page fault: CR2 holds the address
         uint64_t cr2;
         __asm__ volatile("mov %%cr2, %0" : "=r"(cr2));
-        print_hex("CR2: ", cr2);
+        printHex("CR2: ", cr2);
     }
 
-    if (f->vector == 3) // breakpoint is safe to return from
+    if (frame->vector == 3) {
         return;
+    } // breakpoint is safe to return from
 
-    for (;;) __asm__ volatile("cli; hlt"); // TODO: Not this
+    for (;;) {
+        __asm__ volatile("cli; hlt");
+    } // TODO: Not this
 }
 
-void idt_init() {
+void idtInit() {
     for (int i = 0; i < 256; i++) {
-        set_gate(i, isr_table[i]);
+        setGate(i, ISR_TABLE[i]);
     }
 
     idt[8].ist = 1; // Double fault gets its own stack
 
-    struct idt_ptr idtr = { sizeof(idt) - 1, (uint64_t) idt };
+    struct IdtPtr idtr = {sizeof(idt) - 1, (uint64_t)idt};
     __asm__ volatile("lidt %0" : : "m"(idtr));
 }

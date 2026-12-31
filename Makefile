@@ -8,7 +8,9 @@ ALL_OBJ := $(patsubst $(SRC)/%.c,$(BUILD)/%.o,$(filter %.c,$(ALL_SRC))) \
 		   $(patsubst $(SRC)/%.s,$(BUILD)/%.o,$(filter %.s,$(ALL_SRC))) \
 		   $(patsubst $(SRC)/%.cpp,$(BUILD)/%.o,$(filter %.cpp,$(ALL_SRC)))
 
-.PHONY: build clean test
+C_SRC   := $(filter %.c %.cpp,$(ALL_SRC))
+
+.PHONY: build clean test tidy
 
 build: $(BINARY)
 
@@ -47,6 +49,11 @@ debug: $(BINARY) $(OVMF_VARS) $(LOADER)
 		-drive file=fat:rw:$(TEST)/img,format=raw,id=bootdrive,if=none \
 		-device virtio-blk-pci,drive=bootdrive,bootindex=1 &
 	gdb $(INTERMEDIATE) --silent -ex "target remote localhost:1234"
+
+tidy:
+	clang-tidy $(C_SRC)
+	clang-format -i $(C_SRC)
+
 # -----
 
 $(BINARY): $(INTERMEDIATE)

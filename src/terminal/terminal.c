@@ -1,97 +1,112 @@
 #include "terminal/terminal.h"
-#include "video/video.h"
+
 #include "font.h"
 #include "util.h"
+#include "video/video.h"
+#include <stddef.h>
 
 #define MAX_TERMINAL_BUFFER (1024 * 1024)
 char terminal_buffer[MAX_TERMINAL_BUFFER];
 
-struct terminalData gTerminal = {
-	.width = 0,
-	.height = 0,
-	.size = 0,
-	.data = terminal_buffer
+struct TerminalData g_terminal = {
+    .width = 0,
+    .height = 0,
+    .size = 0,
+    .data = terminal_buffer,
 };
 
-void terminal_init(void) {
-	gTerminal.width = masterFramebuffer.width / FONT_WIDTH;
-	gTerminal.height = masterFramebuffer.height / FONT_HEIGHT;
-	gTerminal.size = gTerminal.width * gTerminal.height;
-	memset(gTerminal.data, 0, MAX_TERMINAL_BUFFER);
+void terminalInit() {
+    g_terminal.width = master_framebuffer.width / FONT_WIDTH;
+    g_terminal.height = master_framebuffer.height / FONT_HEIGHT;
+    g_terminal.size = (size_t)(g_terminal.width * g_terminal.height);
+    memset(g_terminal.data, 0, MAX_TERMINAL_BUFFER);
 }
 
-void terminal_sendchar(char c) {
-	switch (c) {
-		case 0x08:	// Backspace
-			gTerminal.data[gTerminal.cursor_y * gTerminal.width + --gTerminal.cursor_x] = '\0';
-			break;
-		case 0x0A:	// Line Feed
-			gTerminal.cursor_x = 0;
-			gTerminal.cursor_y++;
-			break;
-		default:
-			gTerminal.data[gTerminal.cursor_y * gTerminal.width + gTerminal.cursor_x++] = c;
-	}
+void terminalSendchar(char chr) {
+    switch (chr) {
+    case 0x08: // Backspace
+        g_terminal.data[(g_terminal.cursor.row * g_terminal.width) + --g_terminal.cursor.column] =
+            '\0';
+        break;
+    case 0x0A: // Line Feed
+        g_terminal.cursor.column = 0;
+        g_terminal.cursor.row++;
+        break;
+    default:
+        g_terminal.data[(g_terminal.cursor.row * g_terminal.width) + g_terminal.cursor.column++] =
+            chr;
+    }
 
-	if (gTerminal.cursor_x >= gTerminal.width) {
-		gTerminal.cursor_y += 1;
-	}
+    if (g_terminal.cursor.column >= g_terminal.width) {
+        g_terminal.cursor.row += 1;
+    }
 
-	gTerminal.cursor_x = gTerminal.cursor_x % gTerminal.width;
+    g_terminal.cursor.column = g_terminal.cursor.column % g_terminal.width;
 
-	if (gTerminal.cursor_y == gTerminal.height) {
-		memmove(gTerminal.data, gTerminal.data + gTerminal.width, gTerminal.width * (gTerminal.height - 1));
-		memset(gTerminal.data + ((gTerminal.height - 1) * gTerminal.width), 0, gTerminal.width);
-		gTerminal.cursor_y--;
-	}
+    if (g_terminal.cursor.row == g_terminal.height) {
+        memmove(g_terminal.data, g_terminal.data + g_terminal.width,
+                g_terminal.width * (g_terminal.height - 1));
+        memset(g_terminal.data + ((ptrdiff_t)((g_terminal.height - 1) * g_terminal.width)), 0,
+               g_terminal.width);
+        g_terminal.cursor.row--;
+    }
 }
 
-void terminal_write(const char *string, size_t size) {
-	for (size_t i = 0; i < size; i++) {
-		terminal_sendchar(string[i]);
-	}
+void terminalWrite(const char *str, size_t size) {
+    for (size_t i = 0; i < size; i++) {
+        terminalSendchar(str[i]);
+    }
 }
 
-void terminal_print(const char *string) {
-	int i = 0;
-	while (string[i] != '\0') {
-		terminal_sendchar(string[i++]);
-	}
-	terminal_flush();
+void terminalPrint(const char *string) {
+    for (size_t i = 0; string[i] != '\0'; i++) {
+        terminalSendchar(string[i]);
+    }
+    terminalFlush();
 }
 
-void terminal_flush() {
-	video_fillrect(0, 0, masterFramebuffer.width, masterFramebuffer.height, (color_t){255,255,255});
+void terminalFlush() {
+    videoFillRect(
+        (struct PixelRect){
+            .coord =
+                (struct PixelCoord){
+                    .xPos = 0,
+                    .yPos = 0,
+                },
+            .width = master_framebuffer.width,
+            .height = master_framebuffer.height,
+        },
+        (color_t){255, 255, 255});
 
-	for (size_t i = 0; i < gTerminal.size; i++) {
-		if (gTerminal.data[i] == '\0') {
-			continue;
-		}
+    for (size_t i = 0; i < g_terminal.size; i++) {
+        if (g_terminal.data[i] == '\0') {
+            continue;
+        }
 
-		size_t x = i % gTerminal.width;
-		size_t y = i / gTerminal.width;
+        size_t column = i % g_terminal.width;
+        size_t row = i / g_terminal.width;
 
-		video_printchar(gTerminal.data[i], x, y, (color_t){0,0,0});
-	}
+        videoPrintChar(g_terminal.data[i],
+                       (struct ChrCoord){
+                           .column = column,
+                           .row = row,
+                       },
+                       (color_t){0, 0, 0});
+    }
 }
 
-void terminal_cursor_setpos(uint16_t x, uint16_t y) {
-	gTerminal.cursor_x = x;
-	gTerminal.cursor_y = y;
+void terminalCursorSetpos(struct ChrCoord coord) { g_terminal.cursor = coord; }
+
+struct ChrCoord terminalCursorGetpos() {
+    return (struct ChrCoord){
+        .column = 0,
+        .row = 0,
+    };
 }
 
-uint16_t terminal_cursor_getpos_x() {
-	return gTerminal.cursor_x;
-}
-
-uint16_t terminal_cursor_getpos_y() {
-	return gTerminal.cursor_y;
-}
-
-uint16_t terminal_cursor_getpx_x() {
-	return gTerminal.cursor_x * FONT_WIDTH;
-}
-
-uint16_t terminal_cursor_getpx_y() {
-	return gTerminal.cursor_y * FONT_HEIGHT;
+struct PixelCoord terminalCursorGetPosPx() {
+    return (struct PixelCoord){
+        .xPos = g_terminal.cursor.column * FONT_WIDTH,
+        .yPos = g_terminal.cursor.row * FONT_HEIGHT,
+    };
 }
