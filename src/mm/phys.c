@@ -23,7 +23,7 @@ paddr_t physAllocFrame(void) {
     return frame;
 }
 
-void pmmInit(void) {
+void physInit(void) {
     const uint8_t *map = (const uint8_t *)g_boot_info->memory.map;
 
     for (uint64_t off = 0; off < g_boot_info->memory.size; off += g_boot_info->memory.descSize) {
