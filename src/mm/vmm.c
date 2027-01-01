@@ -3,7 +3,9 @@
 #include "mm/phys.h"
 #include "types.h"
 
-static inline void invlPg(vaddr_t virt) { __asm__ volatile("invlpg (%0)" : : "r"(virt) : "memory"); }
+static inline void invlPg(vaddr_t virt) {
+    __asm__ volatile("invlpg (%0)" : : "r"(virt) : "memory");
+}
 
 static bool_t validPage(vaddr_t virt) {
     uint64_t top = virt >> 47U; // bits 63..47 all equal

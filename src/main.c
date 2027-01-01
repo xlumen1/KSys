@@ -5,7 +5,9 @@
 #include "gdt.h"
 #include "idt.h"
 #include "ksys.h"
+#include "mm/heap.h"
 #include "mm/phys.h"
+#include "mm/vmm.h"
 #include "terminal/terminal.h"
 #include "util.h"
 #include "video/video.h"
@@ -33,6 +35,13 @@ void kmain(struct BootInfo *kbp_bootinfo) {
 
     gdtInit();
     idtInit();
+
+    enableNx();
+    physInit();
+
+    paddr_t cr3;
+    __asm__ volatile("mov %%cr3, %0" : "=r"(cr3));
+    heapInit(cr3 & PTE_ADDR);
 
     printHex("Kmain Virt:", (uint64_t)&kmain);
     printHex("Kmain Real:", virtToPhys((void *)&kmain));
@@ -121,4 +130,6 @@ void kernelPanicBasic() {
 
     terminalPrint("KERNEL PANIC!");
     __asm__ volatile("cli; hlt");
+
+    __builtin_unreachable();
 }

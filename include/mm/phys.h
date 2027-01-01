@@ -4,6 +4,10 @@
 #include "mm/common.h"
 #include "types.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define PAGE_SIZE 4096ULL
 
 struct EfiMemoryDescriptor {
@@ -26,3 +30,7 @@ static inline void *physToVirtOrNull(uint64_t phys) { return phys ? physToVirt(p
 void physInit(void);
 paddr_t physAllocFrame(void); // returns 0 when OOM
 void physFreeFrame(paddr_t frame);
+
+#ifdef __cplusplus
+}
+#endif
