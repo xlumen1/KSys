@@ -1,6 +1,7 @@
 #include "video/video.h"
 #include "font.h"
 #include "ksys.h"
+#include "mm/phys.h"
 
 framebuffer_t master_framebuffer = (framebuffer_t){
     .address = nullptr,
@@ -29,7 +30,7 @@ void videoInit() {
     color_adapter = bgaColoradapter;
     reverse_color_adapter = bgaReverseColoradapter;
 
-    master_framebuffer.address = g_boot_info->framebuffer.address;
+    master_framebuffer.address = physToVirt(g_boot_info->framebuffer.address);
     master_framebuffer.pitch = g_boot_info->framebuffer.pitch;
     master_framebuffer.bpp = g_boot_info->framebuffer.bpp;
     master_framebuffer.width = g_boot_info->framebuffer.width;

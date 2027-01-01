@@ -5,9 +5,11 @@
 #include "gdt.h"
 #include "idt.h"
 #include "ksys.h"
+#include "mm/phys.h"
 #include "terminal/terminal.h"
 #include "util.h"
 #include "video/video.h"
+#include <stdint.h>
 
 struct BootInfo *g_boot_info;
 
@@ -31,6 +33,9 @@ void kmain(struct BootInfo *kbp_bootinfo) {
 
     gdtInit();
     idtInit();
+
+    printHex("Kmain Virt:", (uint64_t)&kmain);
+    printHex("Kmain Real:", virtToPhys((void *)&kmain));
 
     if (acpiValidate() && acpiValidateXsdt()) {
         terminalPrint("ACPI Validated\n\n");

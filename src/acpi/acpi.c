@@ -1,5 +1,6 @@
 #include "acpi/acpi.h"
 #include "ksys.h"
+#include "mm/phys.h"
 #include "types.h"
 #include "util.h"
 
@@ -28,8 +29,8 @@ static bool_t acpiChecksum(const void *ptr, size_t length) {
 }
 
 bool_t acpiValidate() {
-    char *ptr = g_boot_info->acpiTableAddress;
-    struct AcpiData *data = g_boot_info->acpiTableAddress;
+    char *ptr = physToVirt(g_boot_info->acpiTableAddress);
+    struct AcpiData *data = physToVirt(g_boot_info->acpiTableAddress);
 
     char sig[8] = {'R', 'S', 'D', ' ', 'P', 'T', 'R', ' '};
     for (size_t i = 0; i < sizeof(sig); i++) {
@@ -48,34 +49,34 @@ bool_t acpiValidate() {
     }
 
     if (data->length < 36) {
-        return FALSE
-    };
+        return FALSE;
+    }
     if (!acpiChecksum(ptr, data->length)) {
-        return FALSE
-    }; // Extented Checksum
+        return FALSE;
+    } // Extented Checksum
 
     return TRUE;
 }
 
 bool_t acpiValidateXsdt(void) {
-    struct AcpiData *root_table = g_boot_info->acpiTableAddress;
-    struct AcpiXsdtHeader *data = (void *)root_table->xsdtAddress;
+    struct AcpiData *root_table = physToVirt(g_boot_info->acpiTableAddress);
+    struct AcpiXsdtHeader *data = physToVirt(root_table->xsdtAddress);
     char *ptr = (void *)data;
 
     if (root_table->revision < 2 || !root_table->xsdtAddress) {
-        return FALSE
-    };
+        return FALSE;
+    }
 
     char sig[4] = {'X', 'S', 'D', 'T'};
     for (size_t i = 0; i < sizeof(sig); i++) {
         if (data->signature[i] != sig[i]) {
-            return FALSE
-        };
+            return FALSE;
+        }
     }
 
     if (!acpiChecksum(ptr, data->length)) {
-        return FALSE
-    };
+        return FALSE;
+    }
 
     return TRUE;
 }
@@ -83,8 +84,8 @@ bool_t acpiValidateXsdt(void) {
 static bool_t sigIs(const struct AcpiXsdtHeader *header, const char *sig) {
     for (size_t i = 0; i < 4; i++) {
         if (header->signature[i] != sig[i]) {
-            return FALSE
-        };
+            return FALSE;
+        }
     }
     return TRUE;
 }
@@ -94,7 +95,7 @@ static void *checkTable(uint64_t addr) {
         return nullptr;
     }
 
-    struct AcpiXsdtHeader *header = (void *)addr;
+    struct AcpiXsdtHeader *header = physToVirt(addr);
     if (header->length < sizeof(*header) || !acpiChecksum(header, header->length)) {
         return nullptr;
     }
@@ -118,16 +119,16 @@ static void parseFadt(const struct AcpiXsdtHeader *fadt) {
     }
 
     // Prefer the 64-bit fields. FACS has no checksum.
-    g_acpi_tables.facs = (void *)(facs64 ? facs64 : (uint64_t)facs32);
+    g_acpi_tables.facs = physToVirtOrNull(facs64 ? facs64 : (uint64_t)facs32);
     g_acpi_tables.dsdt = checkTable(dsdt64 ? dsdt64 : (uint64_t)dsdt32);
 }
 
 void acpiInit(void) {
-    struct AcpiData *rsdt = g_boot_info->acpiTableAddress;
-    struct AcpiXsdtHeader *xsdt = (void *)rsdt->xsdtAddress;
+    struct AcpiData *rsdt = physToVirt(g_boot_info->acpiTableAddress);
+    struct AcpiXsdtHeader *xsdt = physToVirt(rsdt->xsdtAddress);
 
     g_acpi_tables.xsdt = xsdt;
-    g_acpi_tables.rsdt = (void *)(uint64_t)rsdt->rsdtAddress;
+    g_acpi_tables.rsdt = physToVirtOrNull(rsdt->rsdtAddress);
 
     const struct {
         const char *sig;
@@ -155,7 +156,7 @@ void acpiInit(void) {
         printHex("addr: ", addr);
 
         if (addr) {
-            struct AcpiXsdtHeader *header = (void *)addr;
+            struct AcpiXsdtHeader *header = physToVirt(addr);
             terminalWrite(header->signature, 4);
             terminalSendchar('\n');
             printHex("length: ", header->length);

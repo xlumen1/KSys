@@ -1,6 +1,7 @@
 #include "acpi/apic.h"
 #include "acpi/madt.h"
 #include "io.h"
+#include "mm/phys.h"
 
 static volatile uint32_t *lapic;
 
@@ -33,7 +34,7 @@ static bool_t lapicInit() {
     low |= 1U << 11U; // Global enable
     __asm__ volatile("wrmsr" : : "a"(low), "d"(high), "c"(0x1B));
 
-    lapic = (volatile uint32_t *)g_madt.lapic_address;
+    lapic = physToVirt(g_madt.lapic_address);
     lapicWrite(0x80, 0);                     // Accept all priorities
     lapicWrite(0xF0, 0x100U | VEC_SPURIOUS); // Software enable
     return TRUE;
@@ -56,6 +57,7 @@ static bool_t ioApicRoute(uint8_t irq, uint8_t vector) {
 
     for (size_t i = 0; i < g_madt.ioapic_count; i++) {
         struct IoApic *io_apic = &g_madt.ioapics[i];
+        uint64_t base = (uint64_t)physToVirt(io_apic->address);
         uint32_t max = (ioApicRead(io_apic->address, 1) >> 16U) & 0xFFU;
         if (route.gsi < io_apic->gsi_base || route.gsi > io_apic->gsi_base + max) {
             continue;
@@ -70,8 +72,8 @@ static bool_t ioApicRoute(uint8_t irq, uint8_t vector) {
             low |= 1U << 15U;
         } // Level triggered
 
-        ioApicWrite(io_apic->address, reg + 1, lapicRead(0x20) & 0xFF000000);
-        ioApicWrite(io_apic->address, reg, low); // Unmask
+        ioApicWrite(base, reg + 1, lapicRead(0x20) & 0xFF000000);
+        ioApicWrite(base, reg, low); // Unmask
         return TRUE;
     }
     return FALSE;

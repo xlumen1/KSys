@@ -7,8 +7,8 @@
 extern "C" {
 #endif
 
-#define FALSE ((bool_t)0);
-#define TRUE ((bool_t)1);
+#define FALSE ((bool_t)0)
+#define TRUE ((bool_t)1)
 
 typedef uint8_t bool_t;
 

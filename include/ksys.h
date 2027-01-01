@@ -7,9 +7,9 @@ extern "C" {
 #endif
 
 struct BootInfo {
-    void *acpiTableAddress;
+    uint64_t acpiTableAddress; // Physical
     struct {
-        void *address;
+        uint64_t address; // Physical
         uint64_t size;
 
         uint32_t width;
@@ -21,11 +21,14 @@ struct BootInfo {
         uint32_t format;
     } framebuffer;
     struct {
-        void *memoryMap;
-        uint64_t *memoryMapSize;
-        uint64_t *memoryMapDescSize;
-        uint32_t *memoryMapDescVersion;
+        uint64_t map; // Physical
+        uint64_t size;
+        uint64_t descSize;
+        uint32_t descVersion;
     } memory;
+    uint64_t hhdmBase;
+    uint64_t kernelPhys;
+    uint64_t kernelSize;
 };
 
 struct MemoryDescriptor {

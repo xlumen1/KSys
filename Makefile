@@ -64,7 +64,7 @@ tidy:
 
 $(BINARY): $(INTERMEDIATE)
 	@mkdir -p $(dir $@)
-	@$(CPY) -O binary $< $@
+	@$(CPY) -O binary --set-section-flags .bss=alloc,load,contents $< $@
 	@printf "OBJCOPY   $(notdir $<) -> $(notdir $@)\n"
 
 $(INTERMEDIATE): $(ALL_OBJ) 
