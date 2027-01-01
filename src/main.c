@@ -45,23 +45,6 @@ void kmain(struct BootInfo *kbp_bootinfo) {
         kernelPanicBasic();
     }
 
-    struct AcpiXsdtHeader *xsdt = g_acpi_tables.xsdt;
-    printHex("XSDT: ", (uint64_t)xsdt);
-    printHex("MADT: ", (uint64_t)g_acpi_tables.apic);
-
-    if (xsdt) {
-        size_t count = (xsdt->length - sizeof(*xsdt)) / 8;
-        for (size_t i = 0; i < count; i++) {
-            uint64_t addr;
-            memcpy(&addr, (uint8_t *)xsdt + sizeof(*xsdt) + (i * 8), 8);
-
-            char sig[6] = {0};
-            memcpy(sig, (void *)addr, 4);
-            sig[4] = ' ';
-            printHex(sig, addr);
-        }
-    }
-
     if (!madtParse()) {
         kernelPanicBasic();
     }

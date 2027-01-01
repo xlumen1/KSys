@@ -4,20 +4,7 @@
 #include "types.h"
 #include "util.h"
 
-#include "terminal/terminal.h"
-
 struct AcpiPointers g_acpi_tables = {0};
-
-static void printHex(const char *label, uint64_t value) {
-    char buf[19] = "0x";
-    for (int i = 0; i < 16; i++) {
-        buf[2 + i] = "0123456789ABCDEF"[(value >> (60U - (4U * i))) & 0xFU];
-    }
-    buf[18] = '\0';
-    terminalPrint(label);
-    terminalPrint(buf);
-    terminalPrint("\n");
-}
 
 static bool_t acpiChecksum(const void *ptr, size_t length) {
     const uint8_t *bytes = ptr;
@@ -146,36 +133,14 @@ void acpiInit(void) {
     size_t count = (xsdt->length - sizeof(*xsdt)) / 8;
     const uint8_t *entries = (const uint8_t *)xsdt + sizeof(*xsdt);
 
-    printHex("acpi_init xsdt: ", (uint64_t)xsdt);
-    printHex("xsdt length: ", xsdt->length);
-    printHex("entry count: ", count);
-
     for (size_t i = 0; i < count; i++) {
         uint64_t addr;
         memcpy(&addr, entries + (i * 8), 8);
-        printHex("addr: ", addr);
-
-        if (addr) {
-            struct AcpiXsdtHeader *header = physToVirt(addr);
-            terminalWrite(header->signature, 4);
-            terminalSendchar('\n');
-            printHex("length: ", header->length);
-
-            uint8_t sum = 0;
-            for (size_t k = 0; k < header->length && k < 0x10000; k++) {
-                sum += ((const uint8_t *)header)[k];
-            }
-            printHex("sum: ", sum);
-        }
-        terminalFlush();
 
         struct AcpiXsdtHeader *header = checkTable(addr);
         if (!header) {
             continue;
         }
-
-        terminalWrite(header->signature, 4);
-        terminalSendchar('\n');
 
         for (size_t j = 0; j < sizeof(known) / sizeof(known[0]); j++) {
             if (sigIs(header, known[j].sig) && !*known[j].slot) {
@@ -187,5 +152,4 @@ void acpiInit(void) {
             parseFadt(header);
         }
     }
-    terminalFlush();
 }
