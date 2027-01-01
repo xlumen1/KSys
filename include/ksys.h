@@ -31,15 +31,6 @@ struct BootInfo {
     uint64_t kernelSize;
 };
 
-struct MemoryDescriptor {
-    uint32_t type;
-    uint32_t pad;
-    uint64_t physicalStart;
-    uint64_t virtualStart;
-    uint64_t numberOfPages;
-    uint64_t attribute;
-};
-
 extern struct BootInfo *g_boot_info; // NOLINT(bugprone-dynamic-static-initializers)
 
 void kernelPanicBasic(void);
