@@ -42,8 +42,6 @@ static void redraw(const char *buf, size_t from, size_t len, size_t blanks) {
 static void getInput(char *buf, size_t max) {
     size_t cur = 0;
     size_t len = 0;
-    bool_t was_left = 0;
-    bool_t was_right = 0;
 
     for (;;) {
         __asm__ volatile("cli");
@@ -51,17 +49,13 @@ static void getInput(char *buf, size_t max) {
         bool_t *keymap = keyboardKeystates();
         bool_t left = keymap[KEY_CURSOR_LEFT];
         bool_t right = keymap[KEY_CURSOR_RIGHT];
-        bool_t left_pressed = left && !was_left;
-        bool_t right_pressed = right && !was_right;
-        was_left = left;
-        was_right = right;
 
-        if (left_pressed && cur > 0) {
+        if (left && cur > 0) {
             cur--;
             cursorMove(-1);
             terminalFlush();
         }
-        if (right_pressed && cur < len) {
+        if (right && cur < len) {
             cur++;
             cursorMove(1);
             terminalFlush();
@@ -191,13 +185,15 @@ void kmain(struct BootInfo *kbp_bootinfo) {
             }
         } else if (mode == 1) {
             int fd = vfsOpen("/res", VFS_O_WRONLY);
-            vfsWrite(fd, cmd, 256);
+            printHex("Wrote:", vfsWrite(fd, cmd, 256));
             vfsClose(fd);
             mode = 0;
         }
         
         memset(cmd, 0, 256);
     }
+
+    for (;;) {}
 }
 
 void kernelPanicBasic() {

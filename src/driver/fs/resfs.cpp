@@ -38,6 +38,9 @@ struct ResFile : Vnode {
         }
         auto *src = static_cast<const uint8_t *>(buf);
         memcpy(data + off, src, n);
+        if (off + n > size) {
+            size = off + n;
+        }
         return static_cast<int64_t>(n);
     }
 
